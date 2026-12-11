@@ -62,6 +62,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -71,12 +72,13 @@ jobs:
       - name: Confirm still-current authorized commit
         env:
           VERIFIED_SHA: ${{ needs.verified-artifact.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$VERIFIED_SHA" = "$GITHUB_SHA"
-          current_sha="$(curl --fail --silent --show-error --max-time 12 \
-            https://api.github.com/repos/simon770617/simon770617.github.io/git/ref/heads/main \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin)["object"]["sha"])')"
+          test -n "$GH_TOKEN"
+          current_sha="$(timeout 12s gh api --method GET \
+            "repos/simon770617/simon770617.github.io/git/ref/heads/main" --jq '.object.sha')"
           test "$current_sha" = "$VERIFIED_SHA"
       - name: Deploy same-run artifact
         id: pages
