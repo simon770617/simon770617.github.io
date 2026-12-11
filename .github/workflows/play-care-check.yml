@@ -1,0 +1,32 @@
+name: Play & Care public candidate
+'on':
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate:
+    name: Play & Care public gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout reviewed base validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: reviewed
+          persist-credentials: false
+      - name: Checkout proposed merge tree
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Check candidate without executing its code
+        env:
+          OWNER_APPROVAL_SHA: ${{ vars.PLAY_CARE_APPROVED_MANIFEST_SHA }}
+        run: |
+          set -euo pipefail
+          [[ "$OWNER_APPROVAL_SHA" =~ ^[0-9a-f]{64}$ ]]
+          python3 -B reviewed/.release/public_gate.py candidate candidate/.release/approval.json \
+            --repository --approval-sha "$OWNER_APPROVAL_SHA" --require-release
