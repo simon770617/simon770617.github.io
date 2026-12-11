@@ -94,3 +94,5 @@ if __name__ == "__main__":
         print(json.dumps(verify_release(args.commit, args.manifest, args.approval_sha256), indent=2))
     except (ValueError, OSError) as exc:
         parser.exit(1, f"Online verification stopped: {exc if type(exc) is GateError else type(exc).__name__}\n")
+
+# Non-deploying CI rehearsal.
