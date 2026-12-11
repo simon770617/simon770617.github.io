@@ -11,7 +11,6 @@ jobs:
     timeout-minutes: 5
     env:
       EXPECTED_SHA: d899b351677f61e92e56e2ff066e885cea528cd8
-      GUARD: ${{ runner.temp }}/play-care-main-guard.sh
     steps:
       - name: Checkout isolated rehearsal commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,21 +29,21 @@ jobs:
           shell=block.split("        run: |\n",1)[1].split("      - name: Deploy same-run artifact",1)[0]
           shell=dedent(shell)
           assert hashlib.sha256(shell.encode()).hexdigest()=="6ee54292fadd88b17f1fbc2da6f53cd1eae1c5332809e5b32232b85cc082c8c2"
-          Path(os.environ["GUARD"]).write_text(shell)
+          Path(os.environ["RUNNER_TEMP"],"play-care-main-guard.sh").write_text(shell)
           PY
-          bash -n "$GUARD"
+          bash -n "$RUNNER_TEMP/play-care-main-guard.sh"
       - name: Accept the current main SHA from the authenticated API
         env:
           GH_TOKEN: ${{ github.token }}
-        run: GITHUB_SHA="$EXPECTED_SHA" VERIFIED_SHA="$EXPECTED_SHA" bash "$GUARD"
+        run: GITHUB_SHA="$EXPECTED_SHA" VERIFIED_SHA="$EXPECTED_SHA" bash "$RUNNER_TEMP/play-care-main-guard.sh"
       - name: Block wrong authorized and stale main SHA values
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           wrong=0000000000000000000000000000000000000000
-          if GITHUB_SHA="$EXPECTED_SHA" VERIFIED_SHA="$wrong" bash "$GUARD"; then exit 1; fi
-          if GITHUB_SHA="$wrong" VERIFIED_SHA="$wrong" bash "$GUARD"; then exit 1; fi
+          if GITHUB_SHA="$EXPECTED_SHA" VERIFIED_SHA="$wrong" bash "$RUNNER_TEMP/play-care-main-guard.sh"; then exit 1; fi
+          if GITHUB_SHA="$wrong" VERIFIED_SHA="$wrong" bash "$RUNNER_TEMP/play-care-main-guard.sh"; then exit 1; fi
       - name: Block an actual failed API request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,7 +59,7 @@ jobs:
           BASH
           chmod 700 "$RUNNER_TEMP/m02-api-failure/gh"
           error_file="$RUNNER_TEMP/m02-api-failure/stderr"
-          if PATH="$RUNNER_TEMP/m02-api-failure:$PATH" GITHUB_SHA="$EXPECTED_SHA" VERIFIED_SHA="$EXPECTED_SHA" bash "$GUARD" 2>"$error_file"; then exit 1; fi
+          if PATH="$RUNNER_TEMP/m02-api-failure:$PATH" GITHUB_SHA="$EXPECTED_SHA" VERIFIED_SHA="$EXPECTED_SHA" bash "$RUNNER_TEMP/play-care-main-guard.sh" 2>"$error_file"; then exit 1; fi
           grep -Fq 'HTTP 404' "$error_file"
       - name: Confirm the existing online verifier can read GitHub
         run: |
