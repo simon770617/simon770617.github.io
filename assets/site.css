@@ -76,6 +76,12 @@ main {padding-top:clamp(24px,4vw,46px);padding-bottom:42px}
 .hero-art::before {content:"";position:absolute;bottom:8%;left:50%;width:min(85%,320px);aspect-ratio:1;transform:translateX(-50%);
   border:1px solid var(--line);border-radius:50%;box-shadow:inset 0 0 50px var(--shadow);z-index:-1}
 .home-bard {width:clamp(170px,59vw,295px);object-fit:contain;filter:drop-shadow(0 8px 8px var(--shadow))}
+.home-contact {width:fit-content;max-width:100%;margin-top:1.15rem;padding-top:.8rem;border-top:1px solid var(--line)}
+.home-contact-label {display:block;color:var(--muted);font-size:.83rem;font-weight:700}
+.home-contact-controls {display:flex;align-items:center;flex-wrap:wrap;column-gap:.7rem}
+.home-contact-email {display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;user-select:text}
+.home-contact-controls .quiet {font-size:.85rem}
+.home-contact-status {min-height:1.45em;margin:0;font-size:.78rem;line-height:1.45}
 .home-skills {margin:1.5rem 0}
 .section-head {display:flex;align-items:center;justify-content:space-between}
 .skills-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -83,7 +89,10 @@ main {padding-top:clamp(24px,4vw,46px);padding-bottom:42px}
 .domain-card,.map-node,.domain-choice {min-width:0;min-height:52px;background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--accent);
   display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;text-decoration:none;border-radius:6px;padding:9px 10px;line-height:1.4}
 .domain-card:hover,.domain-choice:hover,.map-node:hover,.domain-choice.active,.map-node.active {background:var(--raised);border-color:var(--accent);color:var(--key)}
-.research-icon {width:42px;height:42px;object-fit:contain;flex:none}
+.research-icon {width:42px;height:42px;object-fit:contain;flex:none;image-rendering:pixelated}
+.domain-card {min-height:84px;gap:.5rem;padding:.65rem .6rem}
+.domain-card .research-icon {width:52px;height:52px}
+.domain-card span {min-width:0}
 .home-columns {display:grid;gap:var(--gap)}
 .home-works {list-style:none;padding:0;margin:0 0 12px}
 .home-works li {display:grid;grid-template-columns:1fr auto;gap:.7rem;padding:.55rem 0;border-bottom:1px solid var(--line);align-items:baseline}
@@ -136,6 +145,7 @@ main {padding-top:clamp(24px,4vw,46px);padding-bottom:42px}
 .engage-grid {display:grid;gap:var(--gap)}
 .engagement-card h2 {margin-top:.6rem}
 .engagement-card figure {margin:calc(-1 * var(--space));margin-bottom:13px}
+.engagement-card .cover,#gallery img {image-rendering:pixelated}
 .cover-open {display:block;overflow:hidden;border-radius:9px 9px 0 0}
 .cover {width:100%;aspect-ratio:16/9;object-fit:cover}
 .cover-documentary {object-fit:contain;background:var(--base)}
@@ -155,8 +165,14 @@ dialog::backdrop {background:#130e0dd9}
 .cv-card .actions {margin:1rem 0}
 .missing {margin:10vh auto;max-width:650px}
 @media (max-width:539px) {
-  [lang=en-US] .domain-card {gap:6px;padding-inline:7px;font-size:.9rem;hyphens:auto}
-  [lang=en-US] .domain-card .research-icon {width:32px;height:32px}
+  .hero {gap:14px}
+  .identity {margin-bottom:.95rem}
+  .home-contact {margin-top:.9rem;padding-top:.55rem}
+  .domain-card {flex-direction:column;justify-content:center;text-align:center;min-height:91px;gap:.35rem;padding:.5rem .6rem;line-height:1.35}
+  [lang=en-US] .domain-card {font-size:.96rem}
+}
+@media (min-width:375px) {
+  .domain-card .research-icon {width:58px;height:58px}
 }
 @media (min-width:540px) {
   .skill-map-complete .map-node .research-icon {width:76px;height:76px}
@@ -175,7 +191,8 @@ dialog::backdrop {background:#130e0dd9}
   .home-bard {width:min(100%,285px)}
   .home-columns {grid-template-columns:1.12fr 1fr}
   .skills-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
-  .domain-card {min-height:79px;flex-flow:column;justify-content:center;text-align:center}
+  .domain-card {min-height:108px;flex-flow:column;justify-content:center;text-align:center}
+  .domain-card .research-icon {width:60px;height:60px}
   .profile-layout {grid-template-columns:minmax(0,1fr) minmax(190px,.36fr)}
   .person-card {order:0}
   .engage-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -203,7 +220,7 @@ dialog::backdrop {background:#130e0dd9}
 @media (min-width:1440px) {
   :root {--space:32px;--gap:32px}
   .layout {grid-template-columns:232px minmax(0,1fr)}
-  .domain-card {flex-flow:row;text-align:left;justify-content:flex-start;padding:.8rem}
+  .domain-card {min-height:96px;flex-flow:row;text-align:left;justify-content:flex-start;padding:.75rem}
   .hero {grid-template-columns:1fr minmax(270px,.65fr)}
 }
 @media (prefers-reduced-motion:reduce) {

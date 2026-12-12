@@ -207,6 +207,22 @@
   sync();
   if (localHash()) requestAnimationFrame(()=>doc.getElementById(localHash())?.scrollIntoView({block:"start"}));
 
+  const emailCopy = doc.querySelector("[data-copy-email]");
+  if (emailCopy) {
+    const contact = emailCopy.closest(".home-contact");
+    const address = contact.querySelector(".home-contact-email");
+    const status = contact.querySelector("[role=status]");
+    emailCopy.hidden = false;
+    emailCopy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(address.textContent);
+        status.textContent = lang === "en" ? "Email copied." : "已複製電子郵件地址。";
+      } catch {
+        status.textContent = lang === "en" ? "Copy unavailable. Select the email address above." : "無法自動複製。請選取上方地址。";
+      }
+    });
+  }
+
   doc.addEventListener("click", async e => {
     const b=e.target.closest("[data-copy]");
     if (!b) return;
