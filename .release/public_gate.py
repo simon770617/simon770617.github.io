@@ -1,6 +1,7 @@
 """Validate an approved static Pages tree and optionally stage only its approved bytes."""
 import argparse
 from hashlib import sha256
+from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path, PurePosixPath
@@ -26,6 +27,8 @@ SENSITIVE = re.compile(
     re.I,
 )
 TEXT_FORMATS = {".html", ".css", ".js", ".xml", ".txt"}
+CONTACT_FRAGMENT = '<a class="home-contact-email" href="mailto:Simon770617@gmail.com">Simon770617@gmail.com</a>'
+CONTACT_PAGES = {"index.html", "en/index.html"}
 
 
 class GateError(ValueError):
@@ -185,7 +188,11 @@ def check(root, allowed, repository=False, stage=None):
         data = path.read_bytes()
         require(digest(data) == expected[name], "candidate file SHA-256 mismatch")
         if PurePosixPath(name).suffix in TEXT_FORMATS:
-            require(not SENSITIVE.search(data.decode()), "possible private data in public text")
+            text = data.decode()
+            if name in CONTACT_PAGES:
+                text = text.replace(CONTACT_FRAGMENT, "", 1)
+            require(not SENSITIVE.search(text) and not SENSITIVE.search(unescape(text)),
+                    "possible private data in public text")
         if name in allowed["cv_sha256"]:
             require(data.startswith(b"%PDF-") and digest(data) == allowed["cv_sha256"][name], "PDF failed approved hash")
         blobs[name] = data
