@@ -1,0 +1,22 @@
+name: Play & Care hosted readback verification
+'on':
+  pull_request:
+    branches: [m02-c4-auth-ci-base]
+permissions:
+  contents: read
+jobs:
+  readback:
+    name: Play & Care verify already deployed Pages release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout the already deployed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 93fd80927cdc173387d5db4a2aa5dfce62584c95
+          persist-credentials: false
+      - name: Run the deployed commit's existing online verifier
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "93fd80927cdc173387d5db4a2aa5dfce62584c95"
+          python3 -B .release/verify_live.py "93fd80927cdc173387d5db4a2aa5dfce62584c95" .release/approval.json "abf515a3bef9aa110b1b671ee26137048f9d80aa117edb4c6e6b52436617ceb6" | tee -a "$GITHUB_STEP_SUMMARY"
